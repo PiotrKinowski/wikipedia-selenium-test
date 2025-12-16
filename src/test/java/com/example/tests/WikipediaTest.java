@@ -52,15 +52,21 @@ class WikipediaTest {
     @Test
     @DisplayName("Powinno wyświetlić pole wyszukiwania na stronie głównej")
     void shouldDisplaySearchBoxOnMainPage() {
+        // Act
         WebElement searchInput = wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_INPUT));
+
+        // Assert
         assertThat(searchInput.isDisplayed()).isTrue();
     }
 
     @Test
     @DisplayName("Powinno przekierować do artykułu po wyszukaniu istniejącego hasła (Java)")
     void shouldRedirectToArticlePageWhenSearchingExistingArticle() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Java");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
+
+        // Assert
         wait.until(ExpectedConditions.urlContains("/wiki/Java"));
         assertThat(driver.getCurrentUrl()).contains("/wiki/Java");
     }
@@ -68,8 +74,11 @@ class WikipediaTest {
     @Test
     @DisplayName("Tytuł artykułu powinien zawierać wyszukiwaną frazę (Java)")
     void shouldArticleTitleContainSearchedPhrase() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Java");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
+
+        // Assert
         WebElement heading = wait.until(ExpectedConditions.visibilityOfElementLocated(FIRST_HEADING));
         assertThat(heading.getText()).containsIgnoringCase("Java");
     }
@@ -77,7 +86,10 @@ class WikipediaTest {
     @Test
     @DisplayName("Powinno wyświetlać podpowiedzi podczas wpisywania w pole wyszukiwania")
     void shouldDisplaySearchSuggestionsWhenTypingInSearchBox() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Java");
+
+        // Assert
         WebElement suggestions = wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_SUGGESTIONS));
         assertThat(suggestions.isDisplayed()).isTrue();
     }
@@ -85,15 +97,18 @@ class WikipediaTest {
     @Test
     @DisplayName("Powinno zmienić URL po kliknięciu linku w artykule")
     void shouldChangeUrlWhenClickingLinkInArticle() {
+        // Arrange
         driver.findElement(SEARCH_INPUT).sendKeys("Java");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
         wait.until(ExpectedConditions.visibilityOfElementLocated(CONTENT));
         String originalUrl = driver.getCurrentUrl();
 
+        // Act
         WebElement firstLink = driver.findElement(By.cssSelector("#mw-content-text p a"));
         String linkHref = firstLink.getAttribute("href");
         firstLink.click();
 
+        // Assert
         wait.until(ExpectedConditions.not(ExpectedConditions.urlToBe(originalUrl)));
         assertThat(driver.getCurrentUrl()).isEqualTo(linkHref);
     }
@@ -101,8 +116,11 @@ class WikipediaTest {
     @Test
     @DisplayName("Powinno wyświetlić spis treści w długim artykule")
     void shouldDisplayTableOfContentsInLongArticle() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Programowanie komputerów");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
+
+        // Assert
         WebElement toc = wait.until(ExpectedConditions.visibilityOfElementLocated(TOC));
         assertThat(toc.isDisplayed()).isTrue();
     }
@@ -110,8 +128,11 @@ class WikipediaTest {
     @Test
     @DisplayName("Nagłówek artykułu powinien odpowiadać wyszukiwanej frazie")
     void shouldArticleHeaderMatchSearchedPhrase() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Sztuczna inteligencja");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
+
+        // Assert
         WebElement heading = wait.until(ExpectedConditions.visibilityOfElementLocated(FIRST_HEADING));
         assertThat(heading.getText()).isEqualTo("Sztuczna inteligencja");
     }
@@ -119,9 +140,12 @@ class WikipediaTest {
     @Test
     @DisplayName("Artykuł powinien zawierać co najmniej jeden obrazek")
     void shouldArticleContainAtLeastOneImage() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Kot domowy");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
         wait.until(ExpectedConditions.visibilityOfElementLocated(BODY_CONTENT));
+
+        // Assert
         List<WebElement> images = driver.findElements(IMAGE);
         assertThat(images).isNotEmpty();
     }
@@ -129,13 +153,14 @@ class WikipediaTest {
     @Test
     @DisplayName("Artykuł powinien zawierać sekcję 'Przypisy' lub 'Bibliografia'")
     void shouldArticleContainReferencesOrBibliographySection() {
+        // Act
         driver.findElement(SEARCH_INPUT).sendKeys("Historia Polski");
         driver.findElement(SEARCH_INPUT).sendKeys(Keys.ENTER);
         wait.until(ExpectedConditions.visibilityOfElementLocated(BODY_CONTENT));
 
+        // Assert
         List<WebElement> references = driver.findElements(REFERENCES);
         List<WebElement> bibliography = driver.findElements(BIBLIOGRAPHY);
-
         assertThat(references.isEmpty() && bibliography.isEmpty()).isFalse();
     }
 }
